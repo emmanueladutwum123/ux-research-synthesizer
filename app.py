@@ -49,8 +49,8 @@ Always respond with valid JSON only — no markdown fences, no extra text."""
 
 SYNTHESIS_PROMPT = """Analyze this research content and return a JSON object with exactly these fields:
 
-{
-  "summary": "2–3 sentence executive summary of the key finding",
+{{
+  "summary": "2-3 sentence executive summary of the key finding",
   "themes": ["theme1", "theme2", "theme3"],
   "pain_points": ["specific pain point 1", "specific pain point 2"],
   "opportunities": ["opportunity 1", "opportunity 2"],
@@ -58,7 +58,7 @@ SYNTHESIS_PROMPT = """Analyze this research content and return a JSON object wit
   "confidence": "high | medium | low",
   "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"],
   "quotes": ["verbatim quote 1 (if present)", "verbatim quote 2 (if present)"]
-}
+}}
 
 Research content:
 ---
