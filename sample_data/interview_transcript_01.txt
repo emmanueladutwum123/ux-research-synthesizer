@@ -1,0 +1,29 @@
+User Interview Transcript — Employee Onboarding Experience
+Date: April 2026 | Participant: New Hire, Software Engineering (6 weeks in)
+Interviewer: UX Researcher
+
+---
+
+Interviewer: Walk me through your first week. What stood out?
+
+Participant: Honestly, the first two days I had no idea where to find anything. The intranet portal looks like it hasn't been updated since 2015. I spent three hours looking for how to set up my dev environment — it was buried in a wiki page that linked to another wiki page that was marked "deprecated."
+
+Interviewer: How did you eventually get unstuck?
+
+Participant: I just Slacked a random senior engineer. He was super helpful, but I felt bad interrupting him. There's no clear "first 30 days" checklist or single source of truth. Every team seems to do onboarding differently.
+
+Interviewer: What would have made that better?
+
+Participant: An AI assistant that just knows stuff — like "hey, ask me any question about our tools and I'll point you there." Even a well-maintained FAQ would help. But I think the real issue is that documentation ownership is unclear. No one feels responsible for keeping it up to date.
+
+Interviewer: What's working well?
+
+Participant: The buddy system is great. My buddy checked in every other day and always knew who to connect me with. That human connection really offset a lot of the friction.
+
+Interviewer: How do you feel about the tooling overall?
+
+Participant: The core tools — IDE, CI/CD — are excellent. But the HR/admin side is a mess. There are like five different portals for PTO, benefits, payroll. They don't talk to each other. I submitted a form in one system and it didn't show up in another for a week.
+
+Interviewer: Anything else you want the product team to know?
+
+Participant: Mobile access matters. I did a lot of onboarding stuff from my phone while commuting. Half the HR portals aren't mobile-friendly at all. That felt like a 2010 problem in 2026.

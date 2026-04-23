@@ -1,0 +1,11 @@
+respondent_id,role,tenure_months,q1_tools_satisfaction,q2_biggest_pain,q3_ai_helpfulness,q4_would_recommend,q5_open_feedback
+R001,Product Manager,8,3,"Too many disconnected tools — I use 7 apps just to run a sprint",4,7,"We need a unified workspace. Context switching kills productivity."
+R002,Data Analyst,14,4,"Finding the right data source takes forever. No central data catalog.",5,8,"Love the new AI search feature but it doesn't index Confluence well."
+R003,Customer Success,3,2,"Onboarding was confusing. No one told me which Slack channels matter.",3,5,"I still don't know who owns the QBR template. It's chaos."
+R004,Software Engineer,22,5,"Honestly tools are great. My only pain is the on-call rotation tool.",4,9,"PagerDuty integration with our internal system broke last quarter, never fully fixed."
+R005,HR Business Partner,6,2,"The HRIS and the performance tool don't sync. I export CSVs manually every week.",2,4,"We're supposed to be a tech company. Why are we doing manual data entry in 2026?"
+R006,UX Designer,11,4,"Design handoff to engineering is still clunky. Figma comments get lost.",5,8,"Would love an AI that summarizes what changed in a design file since last week."
+R007,Sales,2,3,"So many tools during onboarding. I counted 14 logins in my first week.",3,6,"Simplify the stack. Fewer better tools beat more mediocre ones."
+R008,Finance,19,4,"Budget approval workflows are buried in email threads. Very manual.",4,7,"An AI that drafts budget request summaries would save me 2 hours a week."
+R009,Engineering Manager,31,5,"1:1 tracking is split across 3 tools. No single place for performance notes.",4,8,"The new AI meeting summaries are a game changer. Roll them out faster."
+R010,Marketing,5,3,"Campaign briefs live in Google Docs, approvals in Workfront, assets in DAM. No connection.",4,6,"Every handoff is a copy-paste job. There has to be a better way."

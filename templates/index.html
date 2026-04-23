@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UX Research Synthesizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8f9fc;
+  --surface: #ffffff;
+  --surface2: #f1f3f9;
+  --border: #e2e6ef;
+  --text: #1a1d27;
+  --text2: #6b7280;
+  --text3: #9ca3af;
+  --blue: #0061fe;
+  --blue-dim: #eff4ff;
+  --green: #16a34a;
+  --green-dim: #f0fdf4;
+  --red: #dc2626;
+  --red-dim: #fef2f2;
+  --amber: #d97706;
+  --amber-dim: #fffbeb;
+  --purple: #7c3aed;
+  --purple-dim: #f5f3ff;
+  --radius: 10px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.05);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── Layout ── */
+.app-shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 24px 16px;
+  gap: 8px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+
+.sidebar-logo {
+  font-size: 16px; font-weight: 700;
+  color: var(--blue);
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 8px 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.nav-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--text3);
+  padding: 4px 8px; margin-top: 8px;
+}
+
+.nav-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 8px;
+  font-size: 14px; font-weight: 500; color: var(--text2);
+  cursor: pointer; border: none; background: transparent;
+  width: 100%; text-align: left; transition: all 0.15s;
+}
+.nav-btn:hover { background: var(--surface2); color: var(--text); }
+.nav-btn.active { background: var(--blue-dim); color: var(--blue); }
+.nav-btn .icon { font-size: 16px; width: 20px; text-align: center; }
+
+.main { flex: 1; padding: 32px 40px; max-width: 1100px; }
+
+/* ── Page sections ── */
+.page { display: none; }
+.page.active { display: block; }
+
+.page-header { margin-bottom: 28px; }
+.page-header h2 { font-size: 22px; font-weight: 700; }
+.page-header p { color: var(--text2); margin-top: 4px; }
+
+/* ── Upload zone ── */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 48px 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--surface);
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--blue);
+  background: var(--blue-dim);
+}
+.upload-icon { font-size: 40px; margin-bottom: 12px; }
+.upload-zone h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.upload-zone p { color: var(--text2); font-size: 13px; }
+.upload-zone input[type="file"] { display: none; }
+
+.upload-types {
+  display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap;
+}
+.type-badge {
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--surface2); color: var(--text2);
+  border: 1px solid var(--border);
+}
+
+/* ── Progress ── */
+.progress-bar-wrap {
+  background: var(--surface2); border-radius: 4px;
+  height: 6px; overflow: hidden; margin: 12px 0;
+}
+.progress-bar {
+  height: 100%; background: var(--blue);
+  border-radius: 4px; width: 0%;
+  transition: width 0.3s ease;
+  animation: indeterminate 1.4s infinite linear;
+}
+@keyframes indeterminate {
+  0% { transform: translateX(-100%); width: 40%; }
+  100% { transform: translateX(300%); width: 40%; }
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+
+.card-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-size: 15px; font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.card-meta {
+  font-size: 12px; color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+}
+
+.card-summary {
+  color: var(--text2); font-size: 14px; line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+/* ── Tags ── */
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tag {
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s;
+}
+.tag.default { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+.tag.default:hover { background: var(--border); color: var(--text); }
+.tag.blue { background: var(--blue-dim); color: var(--blue); }
+.tag.theme { background: var(--purple-dim); color: var(--purple); }
+.tag.pain { background: var(--red-dim); color: var(--red); }
+.tag.opportunity { background: var(--green-dim); color: var(--green); }
+
+/* ── Sentiment pill ── */
+.sentiment {
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.sentiment.positive { background: var(--green-dim); color: var(--green); }
+.sentiment.negative { background: var(--red-dim); color: var(--red); }
+.sentiment.neutral { background: var(--surface2); color: var(--text2); }
+.sentiment.mixed { background: var(--amber-dim); color: var(--amber); }
+
+/* ── Confidence ── */
+.confidence {
+  font-size: 11px; font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+/* ── Expandable sections ── */
+.detail-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.detail-section h4 {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text3); margin-bottom: 8px;
+}
+.detail-section ul { list-style: none; }
+.detail-section ul li {
+  padding: 4px 0; font-size: 13px; color: var(--text2);
+  border-bottom: 1px solid var(--border);
+}
+.detail-section ul li:last-child { border-bottom: none; }
+.detail-section ul li::before {
+  content: '›'; margin-right: 8px; color: var(--text3);
+}
+
+.quotes-section {
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.quotes-section h4 {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text3); margin-bottom: 8px;
+}
+blockquote {
+  border-left: 3px solid var(--blue);
+  padding: 6px 12px; margin: 6px 0;
+  font-size: 13px; color: var(--text2);
+  font-style: italic; background: var(--blue-dim);
+  border-radius: 0 6px 6px 0;
+}
+
+/* ── Toggle / expand ── */
+.expand-btn {
+  background: none; border: none; cursor: pointer;
+  font-size: 12px; color: var(--blue); font-weight: 500;
+  padding: 0; margin-top: 8px;
+}
+.expand-btn:hover { text-decoration: underline; }
+.expanded-details { display: none; }
+.expanded-details.open { display: block; }
+
+/* ── Filter bar ── */
+.filter-bar {
+  display: flex; gap: 10px; align-items: center; margin-bottom: 20px; flex-wrap: wrap;
+}
+.filter-bar input {
+  padding: 8px 14px; border: 1px solid var(--border);
+  border-radius: 8px; font-size: 14px; color: var(--text);
+  background: var(--surface); outline: none; width: 220px;
+}
+.filter-bar input:focus { border-color: var(--blue); }
+.filter-bar select {
+  padding: 8px 14px; border: 1px solid var(--border);
+  border-radius: 8px; font-size: 14px; color: var(--text);
+  background: var(--surface); outline: none; cursor: pointer;
+}
+.filter-bar select:focus { border-color: var(--blue); }
+
+.btn {
+  padding: 8px 16px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border: 1px solid transparent; transition: all 0.15s;
+}
+.btn-primary { background: var(--blue); color: white; }
+.btn-primary:hover { background: #0051d4; }
+.btn-outline {
+  background: var(--surface); color: var(--text2);
+  border-color: var(--border);
+}
+.btn-outline:hover { background: var(--surface2); color: var(--text); }
+.btn-danger { background: var(--red-dim); color: var(--red); border-color: transparent; }
+.btn-danger:hover { background: #fecaca; }
+
+/* ── Aggregate ── */
+.agg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+.agg-stat {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  text-align: center;
+}
+.agg-stat .num { font-size: 32px; font-weight: 700; color: var(--blue); }
+.agg-stat .lbl { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+.theme-bar {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 8px;
+}
+.theme-bar .label {
+  width: 200px; font-size: 13px; color: var(--text); font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.theme-bar .bar-track {
+  flex: 1; height: 10px; background: var(--surface2);
+  border-radius: 5px; overflow: hidden;
+}
+.theme-bar .bar-fill {
+  height: 100%; border-radius: 5px;
+  background: linear-gradient(90deg, var(--blue), #60a5fa);
+}
+.theme-bar .count {
+  font-size: 12px; font-weight: 600; color: var(--text2);
+  width: 24px; text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── Sentiment chart ── */
+.sentiment-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.s-chip {
+  padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+}
+
+/* ── Toasts ── */
+#toast {
+  position: fixed; bottom: 24px; right: 24px;
+  padding: 12px 20px; border-radius: 10px;
+  font-size: 14px; font-weight: 500; color: white;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.3s; pointer-events: none; z-index: 999;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+#toast.success { background: var(--green); }
+#toast.error { background: var(--red); }
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center; padding: 60px 24px; color: var(--text2);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+
+/* ── Loading spinner ── */
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Upload result preview ── */
+#uploadResult {
+  margin-top: 20px; display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main { padding: 20px 16px; }
+  .agg-grid { grid-template-columns: 1fr 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <span>🔬</span> Research Hub
+    </div>
+    <div class="nav-label">Workspace</div>
+    <button class="nav-btn active" onclick="showPage('upload')" id="nav-upload">
+      <span class="icon">⬆️</span> Upload & Analyze
+    </button>
+    <button class="nav-btn" onclick="showPage('repository')" id="nav-repository">
+      <span class="icon">📚</span> Repository
+    </button>
+    <button class="nav-btn" onclick="showPage('patterns')" id="nav-patterns">
+      <span class="icon">📊</span> Cross-Study Patterns
+    </button>
+    <div class="nav-label">Actions</div>
+    <button class="nav-btn" onclick="exportCSV()">
+      <span class="icon">💾</span> Export to CSV
+    </button>
+  </nav>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- ── Upload Page ── -->
+    <div class="page active" id="page-upload">
+      <div class="page-header">
+        <h2>Upload Research</h2>
+        <p>Drop an interview transcript or survey CSV and Claude will extract insights instantly.</p>
+      </div>
+
+      <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" accept=".txt,.csv,.md" onchange="handleFileSelect(event)">
+        <div class="upload-icon">📄</div>
+        <h3>Drop your research file here</h3>
+        <p>or click to browse</p>
+        <div class="upload-types">
+          <span class="type-badge">.txt</span>
+          <span class="type-badge">.csv</span>
+          <span class="type-badge">.md</span>
+        </div>
+      </div>
+
+      <div id="uploadProgress" style="display:none; margin-top:16px;">
+        <div style="display:flex; align-items:center; gap:10px; color:var(--text2); font-size:13px;">
+          <div class="spinner"></div>
+          <span id="progressMsg">Uploading and synthesizing with Claude…</span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      </div>
+
+      <div id="uploadResult">
+        <div class="card" id="resultCard"></div>
+      </div>
+    </div>
+
+    <!-- ── Repository Page ── -->
+    <div class="page" id="page-repository">
+      <div class="page-header">
+        <h2>Research Repository</h2>
+        <p>Browse, filter, and search all your tagged research insights.</p>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="Search by theme, keyword…" oninput="loadRepository()">
+        <select id="sentimentFilter" onchange="loadRepository()">
+          <option value="">All sentiments</option>
+          <option value="positive">Positive</option>
+          <option value="negative">Negative</option>
+          <option value="neutral">Neutral</option>
+          <option value="mixed">Mixed</option>
+        </select>
+        <input type="text" id="tagFilter" placeholder="Filter by tag" oninput="loadRepository()" style="width:160px">
+        <button class="btn btn-outline" onclick="clearFilters()">Clear</button>
+      </div>
+
+      <div id="repositoryList">
+        <div class="empty-state">
+          <div class="icon">📭</div>
+          <h3>No research yet</h3>
+          <p>Upload your first transcript or survey to get started.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Patterns Page ── -->
+    <div class="page" id="page-patterns">
+      <div class="page-header">
+        <h2>Cross-Study Patterns</h2>
+        <p>Themes and signals that recur across multiple research studies.</p>
+      </div>
+      <div id="patternsContent">
+        <div class="empty-state">
+          <div class="icon">📈</div>
+          <h3>Upload at least 2 studies</h3>
+          <p>Patterns emerge when multiple research files are synthesized.</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ── Navigation ─────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'repository') loadRepository();
+  if (name === 'patterns') loadPatterns();
+}
+
+// ── Toast ───────────────────────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + type;
+  setTimeout(() => el.className = '', 3000);
+}
+
+// ── Drag & Drop ─────────────────────────────────────────────────────────────
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) uploadFile(file);
+});
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) uploadFile(file);
+}
+
+// ── Upload ──────────────────────────────────────────────────────────────────
+async function uploadFile(file) {
+  document.getElementById('uploadProgress').style.display = 'block';
+  document.getElementById('uploadResult').style.display = 'none';
+  document.getElementById('progressMsg').textContent = `Analyzing "${file.name}" with Claude…`;
+
+  const fd = new FormData();
+  fd.append('file', file);
+
+  try {
+    const resp = await fetch('/api/upload', { method: 'POST', body: fd });
+    const data = await resp.json();
+    document.getElementById('uploadProgress').style.display = 'none';
+
+    if (data.error) { toast(data.error, 'error'); return; }
+
+    document.getElementById('uploadResult').style.display = 'block';
+    document.getElementById('resultCard').innerHTML = renderEntry(data.entry, true);
+    toast('Research synthesized successfully!');
+  } catch (err) {
+    document.getElementById('uploadProgress').style.display = 'none';
+    toast('Upload failed — check your connection.', 'error');
+  }
+  document.getElementById('fileInput').value = '';
+}
+
+// ── Render an entry card ────────────────────────────────────────────────────
+function renderEntry(e, expanded = false) {
+  const sClass = e.sentiment || 'neutral';
+  const themes = (e.themes || []).map(t => `<span class="tag theme">${t}</span>`).join('');
+  const tags = (e.tags || []).map(t =>
+    `<span class="tag default" onclick="filterByTag('${t}')" title="Filter by tag">${t}</span>`
+  ).join('');
+  const detailId = 'detail-' + e.id;
+
+  const pains = (e.pain_points || []).map(p => `<li>${p}</li>`).join('');
+  const opps = (e.opportunities || []).map(o => `<li>${o}</li>`).join('');
+  const quotes = (e.quotes || []).filter(q => q && q.trim()).map(q =>
+    `<blockquote>${q}</blockquote>`
+  ).join('');
+
+  return `
+    <div class="card-header">
+      <div>
+        <div class="card-title">
+          📄 ${e.filename}
+          <span class="sentiment ${sClass}">${sClass}</span>
+          <span class="confidence">${e.confidence || ''}</span>
+        </div>
+        <div class="card-meta" style="margin-top:6px">
+          <span>${new Date(e.created_at).toLocaleDateString()}</span>
+          <span>${e.word_count || 0} words</span>
+          <span>ID: ${e.id}</span>
+        </div>
+      </div>
+      <button class="btn btn-danger" onclick="deleteEntry('${e.id}', this)" style="flex-shrink:0">Delete</button>
+    </div>
+    <p class="card-summary">${e.summary}</p>
+    <div class="tag-row">${themes}</div>
+    <div class="tag-row">${tags}</div>
+    <button class="expand-btn" onclick="toggleDetails('${detailId}', this)">
+      ${expanded ? '▲ Hide details' : '▼ Show pain points, opportunities & quotes'}
+    </button>
+    <div class="expanded-details ${expanded ? 'open' : ''}" id="${detailId}">
+      <div class="detail-grid">
+        <div class="detail-section">
+          <h4>Pain Points</h4>
+          <ul>${pains || '<li style="color:var(--text3)">None identified</li>'}</ul>
+        </div>
+        <div class="detail-section">
+          <h4>Opportunities</h4>
+          <ul>${opps || '<li style="color:var(--text3)">None identified</li>'}</ul>
+        </div>
+      </div>
+      ${quotes ? `<div class="quotes-section"><h4>Key Quotes</h4>${quotes}</div>` : ''}
+    </div>`;
+}
+
+function toggleDetails(id, btn) {
+  const el = document.getElementById(id);
+  const open = el.classList.toggle('open');
+  btn.textContent = open ? '▲ Hide details' : '▼ Show pain points, opportunities & quotes';
+}
+
+// ── Repository ──────────────────────────────────────────────────────────────
+async function loadRepository() {
+  const q = document.getElementById('searchInput').value;
+  const sentiment = document.getElementById('sentimentFilter').value;
+  const tag = document.getElementById('tagFilter').value;
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  if (sentiment) params.set('sentiment', sentiment);
+  if (tag) params.set('tag', tag);
+
+  const resp = await fetch('/api/entries?' + params);
+  const data = await resp.json();
+  const list = document.getElementById('repositoryList');
+
+  if (!data.entries || data.entries.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="icon">📭</div>
+      <h3>No entries found</h3>
+      <p>Try adjusting your filters or upload a new research file.</p>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = data.entries.map(e =>
+    `<div class="card" id="card-${e.id}">${renderEntry(e)}</div>`
+  ).join('');
+}
+
+function filterByTag(tag) {
+  showPage('repository');
+  document.getElementById('tagFilter').value = tag;
+  loadRepository();
+}
+
+function clearFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('sentimentFilter').value = '';
+  document.getElementById('tagFilter').value = '';
+  loadRepository();
+}
+
+async function deleteEntry(id, btn) {
+  if (!confirm('Delete this entry?')) return;
+  await fetch('/api/entries/' + id, { method: 'DELETE' });
+  const card = document.getElementById('card-' + id);
+  if (card) card.remove();
+  toast('Entry deleted.');
+}
+
+// ── Patterns ─────────────────────────────────────────────────────────────────
+async function loadPatterns() {
+  const resp = await fetch('/api/aggregate');
+  const data = await resp.json();
+  const el = document.getElementById('patternsContent');
+
+  if (data.error) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="icon">📈</div>
+      <h3>${data.error}</h3>
+    </div>`;
+    return;
+  }
+
+  const maxCount = data.top_themes[0]?.count || 1;
+  const themesBars = data.top_themes.map(t => `
+    <div class="theme-bar">
+      <div class="label">${t.theme}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(t.count / maxCount) * 100}%"></div>
+      </div>
+      <div class="count">${t.count}</div>
+    </div>`).join('');
+
+  const sentColors = { positive: 'var(--green)', negative: 'var(--red)', neutral: 'var(--text2)', mixed: 'var(--amber)' };
+  const sentChips = Object.entries(data.sentiment_breakdown).map(([s, c]) =>
+    `<span class="s-chip" style="background:${sentColors[s]}22;color:${sentColors[s]}">${s}: ${c}</span>`
+  ).join('');
+
+  const topTags = data.top_tags.map(t =>
+    `<span class="tag default" onclick="filterByTag('${t.tag}')">${t.tag} (${t.count})</span>`
+  ).join('');
+
+  el.innerHTML = `
+    <div class="agg-grid">
+      <div class="agg-stat">
+        <div class="num">${data.total_studies}</div>
+        <div class="lbl">Total Studies</div>
+      </div>
+      <div class="agg-stat">
+        <div class="num">${data.top_themes.length}</div>
+        <div class="lbl">Unique Themes</div>
+      </div>
+      <div class="agg-stat">
+        <div class="num">${data.top_tags.length}</div>
+        <div class="lbl">Unique Tags</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Sentiment Breakdown</div></div>
+      <div class="sentiment-row">${sentChips}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Top Recurring Themes</div></div>
+      ${themesBars}
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Most Frequent Tags</div></div>
+      <div class="tag-row">${topTags}</div>
+    </div>`;
+}
+
+// ── Export ───────────────────────────────────────────────────────────────────
+function exportCSV() {
+  window.location.href = '/api/export';
+  toast('Downloading CSV export…');
+}
+</script>
+</body>
+</html>
